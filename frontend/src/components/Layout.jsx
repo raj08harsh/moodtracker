@@ -107,10 +107,15 @@ const Layout = () => {
       {/* Mobile Export Button */}
       <Button 
         onClick={handleExport}
+        disabled={isExporting}
         className="sm:hidden fixed top-20 right-4 w-12 h-12 rounded-full bg-purple-500 hover:bg-purple-600 shadow-lg"
         size="sm"
       >
-        <FileText className="w-5 h-5" />
+        {isExporting ? (
+          <Loader2 className="w-5 h-5 animate-spin" />
+        ) : (
+          <FileText className="w-5 h-5" />
+        )}
       </Button>
     </div>
   );
