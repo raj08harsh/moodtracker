@@ -12,8 +12,8 @@ import uuid
 from datetime import datetime
 
 # Import our models and database
-from .models import MoodEntry, MoodEntryCreate, AnalyticsSummary, ErrorResponse
-from .database import mood_db
+from models import MoodEntry, MoodEntryCreate, AnalyticsSummary, ErrorResponse
+from database import mood_db
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
