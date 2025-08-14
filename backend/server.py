@@ -176,6 +176,7 @@ logger = logging.getLogger(__name__)
 
 @app.on_event("startup")
 async def startup_event():
+    initialize_database()
     logger.info("MoodTracker API starting up...")
 
 @app.on_event("shutdown")
