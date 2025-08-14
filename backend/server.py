@@ -13,7 +13,10 @@ from datetime import datetime
 
 # Import our models and database
 from models import MoodEntry, MoodEntryCreate, AnalyticsSummary, ErrorResponse
-from database import initialize_database, mood_db
+from database import initialize_database
+
+# Global database instance
+mood_db = None
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
