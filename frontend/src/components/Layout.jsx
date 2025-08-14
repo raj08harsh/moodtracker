@@ -56,12 +56,22 @@ const Layout = () => {
             
             <Button 
               onClick={handleExport}
+              disabled={isExporting}
               variant="outline" 
               size="sm"
               className="hidden sm:flex items-center space-x-2 hover:bg-purple-50 transition-colors"
             >
-              <FileText className="w-4 h-4" />
-              <span>Export PDF</span>
+              {isExporting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Exporting...</span>
+                </>
+              ) : (
+                <>
+                  <FileText className="w-4 h-4" />
+                  <span>Export Data</span>
+                </>
+              )}
             </Button>
           </div>
         </div>
