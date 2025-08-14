@@ -2,7 +2,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from typing import List, Optional, Dict
 from datetime import datetime, timedelta
 import os
-from .models import MoodEntry, MoodEntryCreate, AnalyticsSummary, VALID_MOODS
+from models import MoodEntry, MoodEntryCreate, AnalyticsSummary, VALID_MOODS
 
 class MoodDatabase:
     def __init__(self):
