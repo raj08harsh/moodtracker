@@ -8,7 +8,35 @@ import { useToast } from '../hooks/use-toast';
 
 const GraphView = () => {
   const [timeRange, setTimeRange] = useState('30'); // 7, 30, 90 days
-  const moodEntries = getMoodEntries();
+  const [moodEntries, setMoodEntries] = useState([]);
+  const [analyticsSummary, setAnalyticsSummary] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    loadData();
+  }, [timeRange]);
+
+  const loadData = async () => {
+    setIsLoading(true);
+    try {
+      const [entries, analytics] = await Promise.all([
+        moodAPI.getMoodEntries({ limit: parseInt(timeRange) }),
+        moodAPI.getAnalyticsSummary(parseInt(timeRange))
+      ]);
+      setMoodEntries(entries);
+      setAnalyticsSummary(analytics);
+    } catch (error) {
+      console.error('Error loading graph data:', error);
+      toast({
+        title: "Error loading trends data",
+        description: error.message,
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const { filteredEntries, chartData, insights } = useMemo(() => {
     const days = parseInt(timeRange);
