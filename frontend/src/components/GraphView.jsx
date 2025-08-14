@@ -1,9 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
-import { TrendingUp, TrendingDown, Minus, Calendar } from 'lucide-react';
-import { getMoodEntries, moods } from '../mock';
+import { TrendingUp, TrendingDown, Minus, Calendar, Loader2 } from 'lucide-react';
+import { moods, moodAPI } from '../services/api';
+import { useToast } from '../hooks/use-toast';
 
 const GraphView = () => {
   const [timeRange, setTimeRange] = useState('30'); // 7, 30, 90 days
