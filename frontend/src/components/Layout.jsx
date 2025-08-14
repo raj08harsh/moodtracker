@@ -7,14 +7,27 @@ import { useToast } from '../hooks/use-toast';
 
 const Layout = () => {
   const location = useLocation();
+  const [isExporting, setIsExporting] = useState(false);
   const { toast } = useToast();
 
-  const handleExport = () => {
-    exportMoodData();
-    toast({
-      title: "Export Started",
-      description: "Your mood data is being prepared for download.",
-    });
+  const handleExport = async () => {
+    setIsExporting(true);
+    try {
+      await moodAPI.exportMoodData(30);
+      toast({
+        title: "Export Complete",
+        description: "Your mood data has been downloaded successfully.",
+      });
+    } catch (error) {
+      console.error('Error exporting data:', error);
+      toast({
+        title: "Export Failed",
+        description: error.message,
+        variant: "destructive"
+      });
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   const navItems = [
