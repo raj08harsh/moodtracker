@@ -2,7 +2,13 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from typing import List, Optional, Dict
 from datetime import datetime, timedelta
 import os
+from dotenv import load_dotenv
+from pathlib import Path
 from models import MoodEntry, MoodEntryCreate, AnalyticsSummary, VALID_MOODS
+
+# Load environment variables
+ROOT_DIR = Path(__file__).parent
+load_dotenv(ROOT_DIR / '.env')
 
 class MoodDatabase:
     def __init__(self):
