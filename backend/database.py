@@ -130,5 +130,11 @@ class MoodDatabase:
         """Close database connection"""
         self.client.close()
 
-# Global database instance
-mood_db = MoodDatabase()
+# Global database instance - will be initialized in server.py
+mood_db = None
+
+def initialize_database():
+    """Initialize the global database instance"""
+    global mood_db
+    mood_db = MoodDatabase()
+    return mood_db
