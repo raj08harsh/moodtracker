@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { Calendar, TrendingUp, Heart, FileText } from 'lucide-react';
+import { Calendar, TrendingUp, Heart, FileText, Loader2 } from 'lucide-react';
 import { Button } from './ui/button';
-import { exportMoodData } from '../mock';
+import { moodAPI } from '../services/api';
 import { useToast } from '../hooks/use-toast';
 
 const Layout = () => {
