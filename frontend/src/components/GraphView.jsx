@@ -39,6 +39,20 @@ const GraphView = () => {
   };
 
   const { filteredEntries, chartData, insights } = useMemo(() => {
+    if (!analyticsSummary || !moodEntries.length) {
+      return {
+        filteredEntries: [],
+        chartData: [],
+        insights: {
+          averageMood: 0,
+          trend: 0,
+          totalEntries: 0,
+          mostCommonMood: null,
+          completionRate: 0
+        }
+      };
+    }
+
     const days = parseInt(timeRange);
     const cutoffDate = new Date();
     cutoffDate.setDate(cutoffDate.getDate() - days);
@@ -58,45 +72,37 @@ const GraphView = () => {
       
       chart.push({
         date: dateString,
-        value: entry ? entry.mood.value : null,
-        mood: entry ? entry.mood : null,
+        value: entry ? entry.mood_value : null,
+        mood: entry ? {
+          id: entry.mood_id,
+          emoji: entry.mood_emoji,
+          label: entry.mood_label,
+          color: entry.mood_color,
+          value: entry.mood_value
+        } : null,
         hasEntry: !!entry
       });
       
       current.setDate(current.getDate() + 1);
     }
 
-    // Calculate insights
-    const validEntries = filtered.filter(e => e.mood);
-    const avgMood = validEntries.length > 0 
-      ? validEntries.reduce((sum, e) => sum + e.mood.value, 0) / validEntries.length
-      : 0;
-    
-    const trend = validEntries.length > 1 
-      ? validEntries[validEntries.length - 1].mood.value - validEntries[0].mood.value
-      : 0;
-
-    const moodCounts = {};
-    validEntries.forEach(entry => {
-      moodCounts[entry.mood.id] = (moodCounts[entry.mood.id] || 0) + 1;
-    });
-
-    const mostCommonMoodId = Object.keys(moodCounts).reduce((a, b) => 
-      moodCounts[a] > moodCounts[b] ? a : b, Object.keys(moodCounts)[0]);
-    const mostCommonMood = moods.find(m => m.id === mostCommonMoodId);
+    // Use analytics summary data
+    const mostCommonMood = analyticsSummary.most_common_mood 
+      ? moods.find(m => m.id === analyticsSummary.most_common_mood)
+      : null;
 
     return {
       filteredEntries: filtered,
       chartData: chart,
       insights: {
-        averageMood: avgMood,
-        trend: trend,
-        totalEntries: validEntries.length,
+        averageMood: analyticsSummary.average_mood,
+        trend: analyticsSummary.trend,
+        totalEntries: analyticsSummary.total_entries,
         mostCommonMood: mostCommonMood,
-        completionRate: (validEntries.length / parseInt(timeRange)) * 100
+        completionRate: analyticsSummary.completion_rate
       }
     };
-  }, [moodEntries, timeRange]);
+  }, [moodEntries, analyticsSummary, timeRange]);
 
   const maxValue = 10;
   const chartHeight = 200;
