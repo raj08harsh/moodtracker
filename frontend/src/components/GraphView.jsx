@@ -339,7 +339,7 @@ const GraphView = () => {
         <CardContent>
           <div className="space-y-3">
             {moods.map(mood => {
-              const count = filteredEntries.filter(entry => entry.mood?.id === mood.id).length;
+              const count = analyticsSummary?.mood_distribution?.[mood.id] || 0;
               const percentage = insights.totalEntries > 0 ? (count / insights.totalEntries) * 100 : 0;
               
               return (
