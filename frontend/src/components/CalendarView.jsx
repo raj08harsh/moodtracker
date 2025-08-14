@@ -1,13 +1,38 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
-import { ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
-import { getMoodEntries, moods } from '../mock';
+import { ChevronLeft, ChevronRight, Calendar, Loader2 } from 'lucide-react';
+import { moods, moodAPI } from '../services/api';
+import { useToast } from '../hooks/use-toast';
 
 const CalendarView = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
-  const moodEntries = getMoodEntries();
+  const [moodEntries, setMoodEntries] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    loadMoodEntries();
+  }, [currentDate]);
+
+  const loadMoodEntries = async () => {
+    setIsLoading(true);
+    try {
+      // Get entries for a wider range to show data from other months
+      const entries = await moodAPI.getMoodEntries({ limit: 365 });
+      setMoodEntries(entries);
+    } catch (error) {
+      console.error('Error loading mood entries:', error);
+      toast({
+        title: "Error loading calendar data",
+        description: error.message,
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const { calendarDays, monthName, year } = useMemo(() => {
     const year = currentDate.getFullYear();
@@ -66,13 +91,24 @@ const CalendarView = () => {
 
     if (entriesThisMonth.length === 0) return null;
 
-    const total = entriesThisMonth.reduce((sum, entry) => sum + entry.mood.value, 0);
+    const total = entriesThisMonth.reduce((sum, entry) => sum + entry.mood_value, 0);
     const average = total / entriesThisMonth.length;
     
     return moods.find(mood => mood.value === Math.round(average)) || moods[Math.floor(average)];
   };
 
   const averageMood = getAverageMood();
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <div className="flex items-center space-x-2">
+          <Loader2 className="w-6 h-6 animate-spin text-purple-500" />
+          <span className="text-gray-600">Loading calendar...</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 pb-24">
@@ -174,7 +210,7 @@ const CalendarView = () => {
                         text-2xl transform transition-transform hover:scale-110
                         ${isTodayDate ? 'filter brightness-125' : ''}
                       `}>
-                        {moodEntry.mood.emoji}
+                        {moodEntry.mood_emoji}
                       </div>
                     </div>
                   )}

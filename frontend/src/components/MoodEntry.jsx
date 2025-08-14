@@ -3,8 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
 import { Badge } from './ui/badge';
-import { Calendar, Clock, Save } from 'lucide-react';
-import { moods, addMoodEntry, getMoodEntryByDate } from '../mock';
+import { Calendar, Clock, Save, Loader2 } from 'lucide-react';
+import { moods, moodAPI } from '../services/api';
 import { useToast } from '../hooks/use-toast';
 
 const MoodEntry = () => {
@@ -13,20 +13,46 @@ const MoodEntry = () => {
   const [currentDate, setCurrentDate] = useState(new Date().toISOString().split('T')[0]);
   const [existingEntry, setExistingEntry] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
-    const entry = getMoodEntryByDate(currentDate);
-    if (entry) {
-      setExistingEntry(entry);
-      setSelectedMood(entry.mood);
-      setNotes(entry.notes || '');
-    } else {
+    loadMoodEntry();
+  }, [currentDate]);
+
+  const loadMoodEntry = async () => {
+    setIsLoading(true);
+    try {
+      const entry = await moodAPI.getMoodEntryByDate(currentDate);
+      if (entry) {
+        setExistingEntry(entry);
+        // Find the mood object from our moods array
+        const mood = moods.find(m => m.id === entry.mood_id);
+        setSelectedMood(mood);
+        setNotes(entry.notes || '');
+      } else {
+        setExistingEntry(null);
+        setSelectedMood(null);
+        setNotes('');
+      }
+    } catch (error) {
+      console.error('Error loading mood entry:', error);
+      // Don't show error toast for 404 (no entry found) - it's expected
+      if (!error.message.includes('404')) {
+        toast({
+          title: "Error loading data",
+          description: error.message,
+          variant: "destructive"
+        });
+      }
+      // Reset state on error
       setExistingEntry(null);
       setSelectedMood(null);
       setNotes('');
+    } finally {
+      setIsLoading(false);
     }
-  }, [currentDate]);
+  };
 
   const handleSave = async () => {
     if (!selectedMood) {
@@ -40,24 +66,31 @@ const MoodEntry = () => {
 
     setIsSaving(true);
 
-    // Simulate API call delay
-    setTimeout(() => {
-      const entry = {
+    try {
+      const entryData = {
         date: currentDate,
-        mood: selectedMood,
+        mood_id: selectedMood.id,
         notes: notes.trim()
       };
 
-      addMoodEntry(entry);
+      const savedEntry = await moodAPI.saveMoodEntry(entryData);
       
       toast({
         title: "Mood saved!",
         description: `Your ${selectedMood.label} mood has been recorded for ${new Date(currentDate).toLocaleDateString()}.`,
       });
 
+      setExistingEntry(savedEntry);
+    } catch (error) {
+      console.error('Error saving mood entry:', error);
+      toast({
+        title: "Error saving mood",
+        description: error.message,
+        variant: "destructive"
+      });
+    } finally {
       setIsSaving(false);
-      setExistingEntry(entry);
-    }, 800);
+    }
   };
 
   const formatDate = (dateString) => {
@@ -74,6 +107,17 @@ const MoodEntry = () => {
       day: 'numeric' 
     });
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <div className="flex items-center space-x-2">
+          <Loader2 className="w-6 h-6 animate-spin text-purple-500" />
+          <span className="text-gray-600">Loading...</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8 pb-24">
@@ -99,7 +143,7 @@ const MoodEntry = () => {
             <div className="flex items-center space-x-2 mt-2">
               <Clock className="w-4 h-4 text-gray-400" />
               <span className="text-sm text-gray-500">
-                Last updated: {new Date(existingEntry.timestamp).toLocaleTimeString()}
+                Last updated: {new Date(existingEntry.updated_at).toLocaleTimeString()}
               </span>
             </div>
           )}
@@ -154,6 +198,7 @@ const MoodEntry = () => {
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             className="min-h-[120px] bg-white/80 border-gray-200 focus:border-purple-400 focus:ring-purple-400"
+            maxLength={500}
           />
           <div className="flex justify-between items-center mt-4">
             <span className="text-sm text-gray-500">
@@ -166,7 +211,7 @@ const MoodEntry = () => {
             >
               {isSaving ? (
                 <div className="flex items-center space-x-2">
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  <Loader2 className="w-4 h-4 animate-spin" />
                   <span>Saving...</span>
                 </div>
               ) : (
