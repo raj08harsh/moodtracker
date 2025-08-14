@@ -115,6 +115,17 @@ const GraphView = () => {
 
   const trendInfo = getTrendIcon(insights.trend);
 
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <div className="flex items-center space-x-2">
+          <Loader2 className="w-6 h-6 animate-spin text-purple-500" />
+          <span className="text-gray-600">Loading trends...</span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 pb-24">
       {/* Header */}
