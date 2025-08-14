@@ -74,11 +74,12 @@ const sampleMoodData = [
 async function setupMongoDB() {
   // MongoDB client options for Atlas connection
   const client = new MongoClient(uri, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
     ssl: true,
-    serverSelectionTimeoutMS: 30000, // 30 seconds
-    connectTimeoutMS: 30000, // 30 seconds
+    serverSelectionTimeoutMS: 30000,
+    connectTimeoutMS: 30000,
+    tls: true,
+    tlsAllowInvalidCertificates: false,
+    tlsAllowInvalidHostnames: false
   });
 
   try {
